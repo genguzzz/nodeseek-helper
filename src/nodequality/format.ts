@@ -14,17 +14,32 @@ export const TABS: Tab[] = [
   { id: 'backrouteTrace', text: '回程路由', emoji: '📍', file: 'backroute_trace.log' },
 ];
 
-/** 原站逻辑：有 hardware_quality.log 时基本信息用它 */
-export function pickLog(files: Record<string, string>, tab: Tab): string | undefined {
-  if (tab.id === 'basicInfo' && files['hardware_quality.log']) return files['hardware_quality.log'];
-  return files[tab.file];
+/** 原站缺少某项日志时显示的占位画 */
+const MISSING_ART = "     \\:.             .:/\r\n        \\``._________.''/ \r\n         \\             / \r\n .--.--, / .':.   .':. \\\r\n/__:  /  | '::' . '::' |\r\n   / /   |`.   ._.   .'|\r\n  / /    |.'         '.|\r\n /___-_-,|.\\  \\   /  /.|\r\n      // |''\\.;   ;,/ '|\r\n      `==|:=         =:|\r\n         `.          .'\r\n           :-._____.-:\r\n          `''       `''";
+
+/** 原站某项没测时的内容：红字「未检测X」+ 占位画 */
+export function missingLog(tab: Tab): string {
+  return `\x1b[31;1m         未检测${tab.text}\x1b[33;0m\r\n` + MISSING_ART + '\r\n'.repeat(30);
 }
 
+/** 原站逻辑：有 hardware_quality.log 时基本信息用它；缺日志时用「未检测」占位，四个标签页始终都在 */
+export function pickLog(files: Record<string, string>, tab: Tab): string {
+  if (tab.id === 'basicInfo' && files['hardware_quality.log']) return files['hardware_quality.log'];
+  return files[tab.file] ?? missingLog(tab);
+}
+
+/** 报告里是否至少有一项日志 */
+export const hasAnyLog = (files: Record<string, string>): boolean =>
+  TABS.some((t) => files[t.file] !== undefined) || files['hardware_quality.log'] !== undefined;
+
 const CLEAR = '\x1b[H\x1b[2J\x1b[3J';
-/** 原站的 y()：去清屏前缀、trim、去掉孤立的 \r */
+/** 与原站 y() 逐字节一致：去清屏前缀、trim、换行统一成 \r\n、去掉孤立的 \r */
 export function cleanForCode(raw: string): string {
-  let s = raw.startsWith(CLEAR) ? raw.slice(CLEAR.length) : raw;
-  return s.trim().replace(/\r(?!\n)/g, '').replace(/\r\n/g, '\n');
+  const s = raw.startsWith(CLEAR) ? raw.slice(CLEAR.length) : raw;
+  return s
+    .trim()
+    .replace(/\r?\n/g, '\r\n')
+    .replace(/\r(?!\n)/g, '');
 }
 
 export type Section = { tab: Tab; kind: 'code'; body: string } | { tab: Tab; kind: 'image'; url: string };

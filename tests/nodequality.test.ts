@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { deflateRawSync } from 'node:zlib';
 import { unzip, base64ToBytes } from '../src/nodequality/unzip';
 import { parseAnsi, charWidth } from '../src/nodequality/ansi';
-import { TABS, buildMarkdown, cleanForCode, pickLog } from '../src/nodequality/format';
+import { TABS, buildMarkdown, cleanForCode, missingLog, pickLog } from '../src/nodequality/format';
 
 function makeZip(files: Record<string, string>, method: 0 | 8 = 8): Uint8Array {
   const enc = new TextEncoder();
@@ -92,7 +92,20 @@ describe('format', () => {
     );
   });
   it('清理日志、基本信息优先 hardware_quality', () => {
-    expect(cleanForCode('\x1b[H\x1b[2J\x1b[3J\r\r a\n\rb \r\n')).toBe('a\nb');
+    expect(cleanForCode('\x1b[H\x1b[2J\x1b[3J\r\r a\n\rb \r\n')).toBe('a\r\nb');
+    // 与原站 y() 逐字节一致（原样搬过来的实现）
+    const y = (I: string): string => {
+      const x = '\x1B[H\x1B[2J\x1B[3J';
+      if (I.startsWith(x)) I = I.slice(x.length);
+      I = I.trim();
+      I = I.replace(/\r?\n/g, (T) => (T === '\n' ? '\r\n' : T));
+      return I.replace(/\r(?!\n)/g, '');
+    };
+    for (const raw of ['\n\r\x1b[1m标题\x1b[0m\n\r  a\tb\r\n\r\n', 'x\r\ny\rz\n', '\x1b[H\x1b[2J\x1b[3J ok \n\n\r'])
+      expect(cleanForCode(raw)).toBe(y(raw.trim() + '\r\n\r\n'));
+    // 缺日志：和原站一样显示「未检测X」，标签页不丢
+    expect(pickLog({}, TABS[2])).toBe(missingLog(TABS[2]));
+    expect(cleanForCode(missingLog(TABS[1]))).toMatch(/^\x1b\[31;1m {9}未检测IP质量\x1b\[33;0m\r\n/);
     expect(pickLog({ 'basic_info.log': 'b', 'hardware_quality.log': 'h' }, TABS[0])).toBe('h');
     expect(pickLog({ 'basic_info.log': 'b' }, TABS[0])).toBe('b');
   });

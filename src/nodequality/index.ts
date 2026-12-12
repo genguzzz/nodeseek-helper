@@ -3,7 +3,7 @@ import { installCapture, requestRefetch } from './capture';
 import { base64ToBytes, unzip } from './unzip';
 import { renderAnsiToBlob } from './render';
 import { uploadImage } from './upload';
-import { TABS, buildMarkdown, cleanForCode, pickLog, type Section } from './format';
+import { TABS, buildMarkdown, cleanForCode, hasAnyLog, pickLog, type Section } from './format';
 import { mountUI, setBusy, setStatus, toast, type Mode } from './ui';
 import { loadSettings, saveSettings } from './settings';
 
@@ -32,7 +32,6 @@ function uploadsFor(report: Report): Promise<unknown> {
   return Promise.all(
     TABS.filter((t) => IMAGE_TABS.has(t.id)).map((tab) => {
       const log = pickLog(report.files, tab);
-      if (!log) return null;
       let up = report.uploads.get(tab.id);
       if (!up) {
         up = (report.blobs.get(tab.id) ?? renderAnsiToBlob(log)).then(uploadImage);
@@ -67,7 +66,7 @@ installCapture((token, rec) => {
     await document.fonts?.ready.catch(() => {});
     for (const tab of TABS) {
       const log = pickLog(files, tab);
-      if (IMAGE_TABS.has(tab.id) && log) blobs.set(tab.id, renderAnsiToBlob(log));
+      if (IMAGE_TABS.has(tab.id)) blobs.set(tab.id, renderAnsiToBlob(log));
     }
     return { files, blobs, uploads: new Map() };
   })();
@@ -110,14 +109,13 @@ async function build(report: Report, token: string, mode: Mode): Promise<string>
     setBusy('上传图片中…');
     await uploadsFor(report);
   }
+  if (!hasAnyLog(report.files)) throw new Error('报告里没有可导出的内容');
   const sections: Section[] = [];
   for (const tab of TABS) {
     const log = pickLog(report.files, tab);
-    if (!log) continue;
     if (mode === 'text' || !IMAGE_TABS.has(tab.id)) sections.push({ tab, kind: 'code', body: cleanForCode(log) });
     else sections.push({ tab, kind: 'image', url: await report.uploads.get(tab.id)! });
   }
-  if (!sections.length) throw new Error('报告里没有可导出的内容');
   return buildMarkdown(sections, token);
 }
 
