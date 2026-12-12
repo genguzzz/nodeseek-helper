@@ -1,7 +1,7 @@
-/** 生成与原站「复制为NodeSeek格式」相同结构的 Markdown */
+/** 把报告页上能看到的内容生成 NodeSeek 的 tabs Markdown（结构沿用原站「复制为NodeSeek格式」） */
 
 export interface Tab {
-  id: 'basicInfo' | 'ipQuality' | 'netQuality' | 'backrouteTrace';
+  id: 'headerInfo' | 'basicInfo' | 'ipQuality' | 'netQuality' | 'backrouteTrace';
   text: string;
   emoji: string;
   file: string;
@@ -13,6 +13,9 @@ export const TABS: Tab[] = [
   { id: 'netQuality', text: '网络质量', emoji: '🌐', file: 'net_quality.log' },
   { id: 'backrouteTrace', text: '回程路由', emoji: '📍', file: 'backroute_trace.log' },
 ];
+
+/** 报告页「全部」最上面那段报告信息（运行命令、报告时间、脚本版本、频道、网站）；原按钮不复制它 */
+export const HEADER_TAB: Tab = { id: 'headerInfo', text: '报告信息', emoji: '📊', file: 'header_info.log' };
 
 /** 原站缺少某项日志时显示的占位画 */
 const MISSING_ART = "     \\:.             .:/\r\n        \\``._________.''/ \r\n         \\             / \r\n .--.--, / .':.   .':. \\\r\n/__:  /  | '::' . '::' |\r\n   / /   |`.   ._.   .'|\r\n  / /    |.'         '.|\r\n /___-_-,|.\\  \\   /  /.|\r\n      // |''\\.;   ;,/ '|\r\n      `==|:=         =:|\r\n         `.          .'\r\n           :-._____.-:\r\n          `''       `''";

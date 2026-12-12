@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { deflateRawSync } from 'node:zlib';
 import { unzip, base64ToBytes } from '../src/nodequality/unzip';
 import { parseAnsi, charWidth } from '../src/nodequality/ansi';
-import { TABS, buildMarkdown, cleanForCode, missingLog, pickLog } from '../src/nodequality/format';
+import { HEADER_TAB, TABS, buildMarkdown, cleanForCode, missingLog, pickLog } from '../src/nodequality/format';
 
 function makeZip(files: Record<string, string>, method: 0 | 8 = 8): Uint8Array {
   const enc = new TextEncoder();
@@ -105,6 +105,9 @@ describe('format', () => {
       expect(cleanForCode(raw)).toBe(y(raw.trim() + '\r\n\r\n'));
     // 缺日志：和原站一样显示「未检测X」，标签页不丢
     expect(pickLog({}, TABS[2])).toBe(missingLog(TABS[2]));
+    // 报告信息头（页面「全部」最上面那段）对应 zip 里的 header_info.log
+    expect(HEADER_TAB.file).toBe('header_info.log');
+    expect(buildMarkdown([{ tab: HEADER_TAB, kind: 'code', body: 'h' }], 't')).toContain('::: tab-item 📊报告信息\n```ansi\nh\n```\n:::\n');
     expect(cleanForCode(missingLog(TABS[1]))).toMatch(/^\x1b\[31;1m {9}未检测IP质量\x1b\[33;0m\r\n/);
     expect(pickLog({ 'basic_info.log': 'b', 'hardware_quality.log': 'h' }, TABS[0])).toBe('h');
     expect(pickLog({ 'basic_info.log': 'b' }, TABS[0])).toBe('b');

@@ -3,7 +3,7 @@ import { installCapture, requestRefetch } from './capture';
 import { base64ToBytes, unzip } from './unzip';
 import { renderAnsiToBlob } from './render';
 import { uploadImage } from './upload';
-import { TABS, buildMarkdown, cleanForCode, hasAnyLog, pickLog, type Section } from './format';
+import { HEADER_TAB, TABS, buildMarkdown, cleanForCode, hasAnyLog, pickLog, type Section } from './format';
 import { mountUI, setBusy, setStatus, toast, type Mode } from './ui';
 import { loadSettings, saveSettings } from './settings';
 
@@ -111,6 +111,9 @@ async function build(report: Report, token: string, mode: Mode): Promise<string>
   }
   if (!hasAnyLog(report.files)) throw new Error('报告里没有可导出的内容');
   const sections: Section[] = [];
+  // 页面上能看到的都复制：报告信息头也带上（有才加）
+  const header = report.files[HEADER_TAB.file];
+  if (header?.trim()) sections.push({ tab: HEADER_TAB, kind: 'code', body: cleanForCode(header) });
   for (const tab of TABS) {
     const log = pickLog(report.files, tab);
     if (mode === 'text' || !IMAGE_TABS.has(tab.id)) sections.push({ tab, kind: 'code', body: cleanForCode(log) });
