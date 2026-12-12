@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { activeHost, addStickers, importBackup, parseImportText, stickerData, uid } from '../core/store';
-import { maybeCompress, uploadFile } from '../core/uploaders';
+import { maybeCompress, uploadFile, verifyImageUrl } from '../core/uploaders';
 import { classifyLink, rehostImage } from '../core/collect';
 import { settings } from '../core/store';
 import { toast } from '../core/ui';
@@ -107,6 +107,7 @@ async function uploadFiles(): Promise<void> {
         // 表情包保留原格式（GIF 不压缩），其余按全局压缩设置
         const file = f.type === 'image/gif' ? f : await maybeCompress(f, settings);
         const url = await uploadFile(host, file);
+        await verifyImageUrl(url);
         addStickers([{ url, name: f.name.replace(/\.[^.]+$/, '') }], gid);
         progress.value.done++;
       } catch (e) {

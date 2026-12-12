@@ -596,21 +596,68 @@ export async function detectImgBed(base: string): Promise<SiteDetectResult> {
 }
 
 /** 下载图片为 Blob（油猴走 GM_xmlhttpRequest，代理版走同源中转的二进制模式） */
+/**
+ * 下载别人的图片（转存用）。以论坛页面作为 Referer，与图片在帖子里显示时的请求一致，
+ * 开启了防盗链的图床才会返回真图；下载后实际解码一次，不是图片（防盗链占位页、错误页等）直接报错，不上传。
+ */
 export function downloadImage(url: string): Promise<Blob> {
-  return new Promise((resolve, reject) => {
+  return new Promise<Blob>((resolve, reject) => {
     GM_xmlhttpRequest({
       url,
       method: 'GET',
       responseType: 'blob',
       timeout: 60_000,
+      headers: { Referer: `${location.origin}/` },
       onload: (r) => {
         const blob = (r as unknown as { response: Blob }).response;
         if (r.status >= 400 || !(blob instanceof Blob)) return reject(new Error(`下载失败：HTTP ${r.status}`));
-        if (!blob.type.startsWith('image/') && blob.size < 64) return reject(new Error('下载到的不是图片'));
         resolve(blob);
       },
       onerror: (e: unknown) => reject(new Error(gmErrorMessage(e, url))),
       ontimeout: () => reject(new Error('下载超时')),
     });
+  }).then(async (blob) => {
+    try {
+      (await createImageBitmap(blob)).close();
+    } catch {
+      throw new Error('下载到的不是图片（对方图床可能开启了防盗链）');
+    }
+    if (blob.type.startsWith('image/')) return blob;
+    // 服务端没给出图片类型（如 application/octet-stream）：按文件头识别，否则上传后扩展名与类型都不对
+    const type = sniffImageType(new Uint8Array(await blob.slice(0, 16).arrayBuffer()));
+    return type ? new Blob([blob], { type }) : blob;
+  });
+}
+
+/** 按文件头识别常见图片格式 */
+export function sniffImageType(h: Uint8Array): string | undefined {
+  const ascii = (from: number, len: number): string => String.fromCharCode(...h.slice(from, from + len));
+  if (ascii(0, 4) === 'GIF8') return 'image/gif';
+  if (h[0] === 0x89 && ascii(1, 3) === 'PNG') return 'image/png';
+  if (h[0] === 0xff && h[1] === 0xd8 && h[2] === 0xff) return 'image/jpeg';
+  if (ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP') return 'image/webp';
+  if (ascii(4, 4) === 'ftyp' && /^avi[fs]$/.test(ascii(8, 4))) return 'image/avif';
+  return undefined;
+}
+
+/**
+ * 确认图片链接能打开：按表情面板显示表情的方式（不带 Referer）加载一次。
+ * 上传接口返回成功、但链接实际打不开（渠道异常、链接前缀配置错误等）时报错，而不是把坏链接存下来。
+ */
+export function verifyImageUrl(url: string, timeout = 20_000): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (!/^https?:\/\//.test(url)) return reject(new Error(`图床返回的不是有效链接：${url}`));
+    const img = new Image();
+    img.referrerPolicy = 'no-referrer';
+    const timer = window.setTimeout(() => done(new Error(`新链接加载超时：${url}`)), timeout);
+    const done = (err?: Error): void => {
+      clearTimeout(timer);
+      img.onload = img.onerror = null;
+      if (err) reject(err);
+      else resolve();
+    };
+    img.onload = () => done(img.naturalWidth > 0 ? undefined : new Error(`新链接打不开：${url}`));
+    img.onerror = () => done(new Error(`已上传，但新链接打不开：${url}（检查图床的链接前缀 / 渠道配置）`));
+    img.src = url;
   });
 }

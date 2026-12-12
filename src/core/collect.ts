@@ -1,6 +1,6 @@
 import { activeHost, addHistory, addStickers, DEFAULT_GROUP_ID, guessName, settings, uid, type HostProfile } from './store';
 import { compressSticker } from './sticker-compress';
-import { downloadImage, providerById, uploadFile } from './uploaders';
+import { downloadImage, providerById, uploadFile, verifyImageUrl } from './uploaders';
 import { askConfirm, openPanel, toast, updateToast } from './ui';
 
 /**
@@ -49,6 +49,8 @@ export async function rehostImage(url: string, host: HostProfile, name: string):
     const result = await compressSticker(blob, `${name}.${ext}`);
     updateToast(t, { text: `正在上传到「${host.name}」${result.note ? `（${result.note}）` : ''}`, progress: 0 });
     const newUrl = await uploadFile(host, result.file, { onProgress: (p) => (t.progress = p) });
+    updateToast(t, { text: '正在检查新链接…', progress: undefined });
+    await verifyImageUrl(newUrl);
     addHistory({ url: newUrl, name, host: host.name || providerById(host.provider)?.name || host.provider, time: Date.now() });
     updateToast(t, { type: 'success', text: `已转存到「${host.name}」${result.compressed ? `，${result.note}` : ''}`, progress: undefined }, 3500);
     return newUrl;

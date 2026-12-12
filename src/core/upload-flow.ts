@@ -1,5 +1,5 @@
 import { activeHost, addHistory, renderTemplate, settings } from './store';
-import { maybeCompress, providerById, uploadFile } from './uploaders';
+import { maybeCompress, providerById, uploadFile, verifyImageUrl } from './uploaders';
 import { openPanel, toast, updateToast } from './ui';
 
 /** 与 CodeMirror 5 交互所需的最小接口 */
@@ -36,6 +36,8 @@ export async function uploadIntoEditor(cm: CM, raw: File): Promise<void> {
   try {
     const file = await maybeCompress(raw, settings);
     const url = await uploadFile(host, file, { onProgress: (p) => (t.progress = p) });
+    updateToast(t, { text: '正在检查新链接…', progress: undefined });
+    await verifyImageUrl(url);
     const name = (raw.name || 'image').replace(/\.[^.]+$/, '');
     replacePlaceholder(cm, placeholder, renderTemplate(settings.imageTemplate, { url, name }));
     addHistory({ url, name, host: host.name || providerById(host.provider)?.name || host.provider, time: Date.now() });

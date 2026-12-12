@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { settings, uid, type HostProfile } from '../core/store';
-import { defaultValues, detectImgBed, makeTestImage, providerById, providers, uploadFile, validateProfile, type ProviderDef } from '../core/uploaders';
+import { defaultValues, detectImgBed, makeTestImage, providerById, providers, uploadFile, verifyImageUrl, validateProfile, type ProviderDef } from '../core/uploaders';
 import { toast } from '../core/ui';
 
 /** 配置存储位置：代理注入版在浏览器 localStorage，油猴版在脚本存储 */
@@ -98,6 +98,8 @@ async function test(): Promise<void> {
   testResult.value = null;
   try {
     const url = await uploadFile(h, await makeTestImage());
+    // 接口返回成功还不够：确认链接真的能打开（链接前缀、渠道配置错误时这里会报出来）
+    await verifyImageUrl(url);
     testResult.value = { ok: true, text: url };
   } catch (e) {
     testResult.value = { ok: false, text: (e as Error).message };
