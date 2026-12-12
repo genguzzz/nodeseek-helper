@@ -95,7 +95,7 @@ function buildWidget(settings: Settings, onChange: (s: Settings) => void): HTMLE
 <div class="panel">
   <h4>⚡ NodeQuality 快速复制</h4>
   <div>点击默认复制：</div>
-  <label><input type="radio" name="nqh-mode" value="image"><span>图片版<small>网络质量 / 回程路由为图片，其余为 ansi 代码块</small></span></label>
+  <label><input type="radio" name="nqh-mode" value="image"><span>图片版<small>网络质量 / 回程路由为图片，与原按钮格式一致</small></span></label>
   <label><input type="radio" name="nqh-mode" value="text"><span>纯文本版<small>全部 ansi 代码块，不传图，瞬间完成</small></span></label>
   <label><input type="checkbox" data-k="preupload"><span>预上传图片<small>报告加载完就在后台传好图片，点按钮 1 秒内复制完（默认开启）</small></span></label>
   <label><input type="checkbox" data-k="download"><span>同时下载 .md 文件<small>原按钮的行为，默认关闭</small></span></label>
