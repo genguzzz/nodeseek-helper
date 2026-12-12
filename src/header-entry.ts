@@ -149,4 +149,5 @@ export function startHeaderEntry(): void {
   else window.addEventListener('load', finish, { once: true });
 }
 
-if (GM_getValue<{ showHeaderIcon?: boolean } | undefined>('nsh_settings_v1', undefined)?.showHeaderIcon === true) startHeaderEntry();
+// 合并版脚本也会在 NodeQuality 报告页运行，那里没有导航栏
+if (!/(^|\.)nodequality\.com$/.test(location.hostname) && GM_getValue<{ showHeaderIcon?: boolean } | undefined>('nsh_settings_v1', undefined)?.showHeaderIcon === true) startHeaderEntry();

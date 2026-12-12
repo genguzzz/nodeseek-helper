@@ -2,12 +2,12 @@
 
 # NodeSeek 助手
 
-为 [NodeSeek](https://www.nodeseek.com) 打造的增强脚本：**粘贴即传图床 · 表情包管理与快捷发送 · 多端配置同步**。
+为 [NodeSeek](https://www.nodeseek.com) 打造的增强脚本：**粘贴即传图床 · 表情包管理与快捷发送 · 多端配置同步 · NodeQuality 报告秒复制**。
 界面直接复用论坛自身的样式变量，跟随日 / 夜间模式切换，看起来就像论坛原生功能。
 
 同一份代码同时产出 **油猴脚本** 与 **Surge / Shadowrocket（小火箭）/ Quantumult X / Loon / Stash 模块**。
 
-[安装](#安装) · [功能](#功能) · [图床](#支持的图床) · [配置同步](#配置同步) · [自建同步服务](#自建同步服务) · [开发](#开发)
+[安装](#安装) · [功能](#功能) · [NodeQuality](#nodequality-快速复制) · [图床](#支持的图床) · [配置同步](#配置同步) · [自建同步服务](#自建同步服务) · [开发](#开发)
 
 </div>
 
@@ -25,7 +25,8 @@
 
 | 运行方式 | 安装 |
 |---|---|
-| **Tampermonkey / Violentmonkey**（推荐） | 安装 [`nodeseek-helper.user.js`](https://github.com/genguzzz/nodeseek-helper/releases/latest/download/nodeseek-helper.user.js)，脚本会自动检查更新 |
+| **Tampermonkey / Violentmonkey**（推荐） | 安装 [`nodeseek-helper.user.js`](https://github.com/genguzzz/nodeseek-helper/releases/latest/download/nodeseek-helper.user.js)，脚本会自动检查更新（合并版：含 NodeQuality 快速复制） |
+| **只要 NodeQuality 快速复制** | 安装独立版 [`nodequality-helper.user.js`](https://github.com/genguzzz/nodeseek-helper/releases/latest/download/nodequality-helper.user.js)（17 KB，不含 NodeSeek 站内功能；已装合并版无需再装） |
 | **Surge** | 模块 → 安装新模块：`https://github.com/genguzzz/nodeseek-helper/releases/latest/download/nodeseek-helper.sgmodule` |
 | **Shadowrocket（小火箭）** | 配置 → 模块 → 右上角 ＋，填入：`https://github.com/genguzzz/nodeseek-helper/releases/latest/download/nodeseek-helper.module`；并在「配置 → HTTPS 解密」里开启解密、安装并信任证书 |
 | **Quantumult X** | 重写 → 引用：`https://github.com/genguzzz/nodeseek-helper/releases/latest/download/nodeseek-helper.snippet` |
@@ -66,6 +67,21 @@
 | 其他图床 | 提示后下载并 **转存到你的图床**；没有配置图床时引导转存到官方图床 NodeImage |
 
 转存时体积偏大（> 200KB 或边长 > 360px）的表情会自动压缩：静态图转 WebP；GIF 逐帧缩放后重新编码，**保留动画与透明**。
+
+### NodeQuality 快速复制
+在 [NodeQuality](https://nodequality.com) 报告页接管原站的「复制为NodeSeek格式」按钮（按钮右上角出现 ⚡），复制在 1 秒内完成：
+
+| | 原按钮 | 助手 |
+|---|---|---|
+| 可用时机 | 必须先「提交」 | 打开报告即可用 |
+| 网络质量 / 回程路由图片 | xterm 渲染 → 固定等待 800ms → html-to-image 截图 → 逐像素裁边，两张串行 | 直接解析 ANSI 绘制到 Canvas，自带 PNG 编码器（原生 `CompressionStream`），两张约 250ms；并行上传 |
+| 点击到复制完成 | 十几秒 | 默认后台预上传，点击约 20ms |
+| 下载 .md | 每次强制下载 | 可选 |
+
+- 输出格式与原按钮一致（`:::: tabs` + `ansi` 代码块 + i.111666.best 图片 + 报告链接）。
+- **Shift + 点击**：切换图片版 / 纯文本版（纯文本版四个分页都是代码块，不上传图片）。
+- 右下角「⚡ 快速复制已启用」显示数据与图片状态，点开可设置默认模式、预上传、是否同时下载 .md。
+- 报告数据复用页面自己的请求结果（接口由页面签名，脚本不自行请求）。
 
 ### 界面
 - 所有颜色取自论坛的 CSS 变量（`--main-color`、`--bg-main-color`…），日 / 夜间自动切换。
@@ -235,6 +251,7 @@ src/
   sync/        同步：文档格式与合并、加密信封、各后端、自动同步引擎
   components/  面板与弹层（Vue）
   platform/    代理版的 GM API 适配
+  nodequality/ NodeQuality 报告页快速复制（合并版与独立版共用，独立版入口 standalone.ts）
 proxy/         代理通用脚本模板
 server/        Go 自建同步服务
 docs/          同步协议

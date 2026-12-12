@@ -11,6 +11,7 @@ import { collectSticker } from './core/collect';
 import { startAutoSync } from './sync/engine';
 import { loadOfficialStickers } from './core/official';
 import { openPanel } from './core/ui';
+import { isNodeQuality, startNodeQuality } from './nodequality';
 import { phase, startDebugReport } from './debug/report';
 
 function mountApp(): void {
@@ -88,6 +89,8 @@ function bootBody(): void {
 }
 
 function boot(): void {
+  // NodeQuality 报告页只启用「快速复制为 NodeSeek 格式」，其余功能都是 NodeSeek 站内的
+  if (isNodeQuality()) return startNodeQuality();
   // 油猴与代理注入同时启用时只运行一份（DOM 标记在两个环境间共享）
   if (document.documentElement.dataset.nshLoaded) return;
   document.documentElement.dataset.nshLoaded = '1';

@@ -1,18 +1,19 @@
 {
   "name": "nodeseek-helper",
   "private": true,
-  "version": "0.6.9",
+  "version": "0.6.10",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build -c vite.inject.config.ts && node scripts/build-proxy.mjs",
+    "build": "vite build && vite build -c vite.nodequality.config.ts && vite build -c vite.inject.config.ts && node scripts/build-proxy.mjs",
     "build:userscript": "vite build",
     "build:proxy": "vite build -c vite.inject.config.ts && node scripts/build-proxy.mjs",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
     "dev:install": "bash scripts/tm.sh dev",
     "tm:list": "bash scripts/tm.sh list",
-    "tm:uninstall": "bash scripts/tm.sh uninstall"
+    "tm:uninstall": "bash scripts/tm.sh uninstall",
+    "build:nodequality": "vite build -c vite.nodequality.config.ts"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.11",
