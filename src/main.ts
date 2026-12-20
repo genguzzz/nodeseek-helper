@@ -8,6 +8,7 @@ import { watchEditors } from './core/editor';
 import { injectFastNav } from './core/fastnav';
 import { settings } from './core/store';
 import { collectSticker } from './core/collect';
+import { isCollectTarget } from './core/collect-target';
 import { startAutoSync } from './sync/engine';
 import { loadOfficialStickers } from './core/official';
 import { openPanel } from './core/ui';
@@ -22,7 +23,7 @@ function mountApp(): void {
   createApp(App).mount(host);
 }
 
-/** 帖子里悬浮图片时出现「收藏为表情」 */
+/** 帖子里悬浮图片时出现「收藏为表情」（哪些图片算数见 core/collect-target.ts） */
 function setupCollect(): void {
   const btn = document.createElement('button');
   btn.className = 'nsh-collect-btn';
@@ -38,8 +39,9 @@ function setupCollect(): void {
     }, 180);
   };
   document.addEventListener('mouseover', (e) => {
-    const img = (e.target as Element).closest?.('.post-content img') as HTMLImageElement | null;
-    if (!settings.collectFromPost || !img || img.closest('.md-editor, .nsh-scope') || img.width < 24) return;
+    const t = e.target as Element;
+    if (!settings.collectFromPost || !(t instanceof HTMLImageElement) || !isCollectTarget(t)) return;
+    const img = t;
     clearTimeout(hideTimer);
     current = img;
     const r = img.getBoundingClientRect();

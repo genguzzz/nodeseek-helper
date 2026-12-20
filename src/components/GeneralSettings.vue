@@ -83,7 +83,7 @@ const toggles: { key: BoolKey; label: string; help: string }[] = [
   { key: 'hoverPreview', label: '表情悬浮预览', help: '鼠标悬浮表情时显示大图' },
   { key: 'freezeAnimated', label: '动图静止，悬浮播放', help: '电脑上表情面板中 GIF / 动态 WebP 默认显示首帧，鼠标悬浮时才播放，面板更清爽' },
   { key: 'touchAutoplay', label: '触屏设备动图直接播放', help: '手机 / 平板上可见区域内的动图直接播放，与 AC娘、小黄鸡等原生表情一致，点选表情不再弹出预览大图；关闭则恢复长按预览' },
-  { key: 'collectFromPost', label: '帖子图片一键收藏', help: '浏览帖子时悬浮图片，右上角出现「收藏为表情」按钮' },
+  { key: 'collectFromPost', label: '帖子图片一键收藏', help: '浏览帖子时悬浮主楼或评论里的图片，右上角出现「收藏为表情」按钮' },
   { key: 'compress', label: '上传前压缩', help: '在浏览器端缩放并转码后再上传（GIF 不处理）' },
 ];
 </script>
